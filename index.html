@@ -130,7 +130,7 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:0 16px 28px}
   <div class="time" id="time">&nbsp;</div>
 </header>
 <main>
-  <div id="load">다우오피스에서 명단을 불러오는 중입니다…</div>
+  <div id="load">명단을 불러오는 중입니다…</div>
   <div id="app" class="hidden">
     <div class="stats">
       <div class="stat"><small>현재 인원</small><b id="sTotal">0<i>명</i></b></div>
@@ -196,7 +196,7 @@ function getPw(){ try { return localStorage.getItem('etsPeoplePw') || ''; } catc
 function setPw(v){ try { v ? localStorage.setItem('etsPeoplePw', v) : localStorage.removeItem('etsPeoplePw'); } catch(e){} }
 
 async function load(pw){
-  $('load').classList.remove('hidden'); $('load').textContent = '다우오피스에서 명단을 불러오는 중입니다…';
+  $('load').classList.remove('hidden'); $('load').textContent = '명단을 불러오는 중입니다…';
   try {
     const r = await fetch(GAS_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({pw}) });
     const j = await r.json();
@@ -221,7 +221,7 @@ function render(){
   V = { people: D.people.filter(p => !isHidden(p.k) && !HIDP.has(p.id)), events: D.events.filter(e => !isHidden(e.k) && !HIDP.has(e.id)) };
   const hid = [...HID].filter(k => IDX[k]).length + D.people.filter(p => HIDP.has(p.id)).length;
   $('btnD').textContent = hid ? `표시 설정 · ${hid}개 숨김` : '표시 설정';
-  $('time').textContent = D.time + ' 다우오피스 기준';
+  $('time').textContent = D.time + ' 기준';
   const y = V.events.filter(e => dayDiff(e.date) === 1);
   $('sTotal').firstChild.nodeValue = V.people.length;
   $('sIn').firstChild.nodeValue = y.filter(e => e.type === '입사').length;
