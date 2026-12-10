@@ -63,7 +63,10 @@ summary em{font-style:normal;margin-left:auto;font-size:13px;color:var(--teal);f
 .p{display:flex;align-items:center;gap:8px;padding:8px 2px 8px 15px;border-top:1px dashed var(--line);flex-wrap:wrap}
 .p .n{font-weight:600;white-space:nowrap}
 .p .s{color:var(--sub);font-size:13px;white-space:nowrap}
-.p a{margin-left:auto;color:var(--deep);text-decoration:none;font-size:13.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.p .r{margin-left:auto;display:flex;align-items:center;gap:10px}
+.p .x{font-size:12px;color:#9aaba7;border:1px solid var(--line);border-radius:6px;padding:2px 7px;white-space:nowrap}
+.p .x:hover{color:var(--out);border-color:var(--out)}
+.p a{color:var(--deep);text-decoration:none;font-size:13.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .p.gone .n,.p.gone .s{color:#a9b5b2;text-decoration:line-through}
 .duty{font-size:11.5px;font-weight:700;color:var(--deep);background:#e2f4f1;border-radius:6px;padding:2px 6px;white-space:nowrap}
 #gate{position:fixed;inset:0;background:linear-gradient(140deg,var(--deep),var(--teal));display:flex;align-items:center;justify-content:center;padding:20px;z-index:9}
@@ -81,6 +84,9 @@ summary em{font-style:normal;margin-left:auto;font-size:13px;color:var(--teal);f
 #dlgList label span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #dlgList input{width:18px;height:18px;accent-color:var(--teal);flex:none}
 #dlgList label.off span{color:#a9b5b2}
+#dlgP{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#dlgP button{background:var(--bg);border-radius:999px;padding:5px 11px;font-size:13px;white-space:nowrap}
+#dlgP button b{color:var(--teal);margin-left:5px}
 .sbtn{background:var(--bg);border-radius:8px;padding:6px 11px;font-size:13px;font-weight:600;color:var(--deep);white-space:nowrap}
 #load{text-align:center;color:var(--sub);padding:40px 0}
 footer{text-align:center;color:var(--sub);font-size:12px;padding:0 16px 28px}
@@ -94,8 +100,9 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:0 16px 28px}
   <button>확인</button><div id="gmsg"></div>
 </form></div>
 <div id="dlg" class="hidden"><div class="box">
-  <div class="row"><h2 style="font-size:16px">부서 표시 설정</h2><button class="sbtn" id="dlgX" style="margin-left:auto">닫기</button></div>
+  <div class="row"><h2 style="font-size:16px">표시 설정</h2><button class="sbtn" id="dlgX" style="margin-left:auto">닫기</button></div>
   <p class="sum">체크를 끈 부서는 하위 팀까지 모두 빠집니다.</p>
+  <div id="dlgP"></div>
   <div id="dlgList"></div>
 </div></div>
 <header>
@@ -120,7 +127,7 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:0 16px 28px}
       <input id="q" type="search" placeholder="이름·부서·직위·휴대폰 검색" autocomplete="off">
       <div class="chips" id="chips"></div>
     </section>
-    <section class="card"><div class="row"><h2>조직도</h2><span class="sum" id="found" style="margin:0 0 0 auto"></span><button class="sbtn" id="btnD">부서 설정</button></div><div id="tree" style="margin-top:6px"></div></section>
+    <section class="card"><div class="row"><h2>조직도</h2><span class="sum" id="found" style="margin:0 0 0 auto"></span><button class="sbtn" id="btnD">표시 설정</button></div><div id="tree" style="margin-top:6px"></div></section>
   </div>
 </main>
 <footer>기획·개발 환경안전 양수길 책임 · 010-3469-2346</footer>
@@ -131,6 +138,9 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let D = null, V = null, IDX = {}, period = 1, posFilter = '';
 let HID = new Set(); try { HID = new Set(JSON.parse(localStorage.getItem('etsPeopleHidden') || '[]')); } catch(e){}
+
+let HIDP = new Set(); try { HIDP = new Set(JSON.parse(localStorage.getItem('etsPeopleHiddenIds') || '[]')); } catch(e){}
+const saveHid = () => { try { localStorage.setItem('etsPeopleHidden', JSON.stringify([...HID])); localStorage.setItem('etsPeopleHiddenIds', JSON.stringify([...HIDP])); } catch(e){} };
 
 // 부서 색인: 코드가 있으면 코드, 없으면 '#부서명'을 키로 사용
 function buildIdx(){
@@ -153,6 +163,7 @@ function renderDlg(){
     out.push(`<label class="${off || offUp ? 'off' : ''}" style="padding-left:${2 + depth*18}px"><input type="checkbox" data-k="${esc(n.key)}"${off ? '' : ' checked'}${offUp ? ' disabled' : ''}><span>${esc(n.name)}</span></label>`);
     walk(kids[n.key], depth + 1, off || offUp); }); })(kids[''], 0, false);
   $('dlgList').innerHTML = out.join('');
+  $('dlgP').innerHTML = D.people.filter(p => HIDP.has(p.id)).map(p => `<button data-r="${esc(p.id)}">${esc(p.name)}<b>복원</b></button>`).join('');
 }
 
 
@@ -182,9 +193,9 @@ const fmtTel = m => { const n = m.replace(/\D/g,''); return n.length === 11 ? n.
 
 function render(){
   $('load').classList.add('hidden'); $('app').classList.remove('hidden');
-  V = { people: D.people.filter(p => !isHidden(p.k)), events: D.events.filter(e => !isHidden(e.k)) };
-  const hid = [...HID].filter(k => IDX[k]).length;
-  $('btnD').textContent = hid ? `부서 설정 · ${hid}개 숨김` : '부서 설정';
+  V = { people: D.people.filter(p => !isHidden(p.k) && !HIDP.has(p.id)), events: D.events.filter(e => !isHidden(e.k) && !HIDP.has(e.id)) };
+  const hid = [...HID].filter(k => IDX[k]).length + D.people.filter(p => HIDP.has(p.id)).length;
+  $('btnD').textContent = hid ? `표시 설정 · ${hid}개 숨김` : '표시 설정';
   $('time').textContent = D.time + ' 다우오피스 기준';
   const y = V.events.filter(e => dayDiff(e.date) === 1);
   $('sTotal').firstChild.nodeValue = V.people.length;
@@ -225,7 +236,7 @@ function renderTree(){
   const count = n => { n.n = n.people.filter(p => !p.gone).length + n.kids.reduce((s,k) => s + count(k), 0); n.show = n.people.length > 0 || n.kids.some(k => k.show); return n.n; };
   roots.forEach(count);
   const open = q || posFilter;
-  const person = p => `<div class="p${p.gone?' gone':''}"><span class="n">${esc(p.name)}</span><span class="s">${esc(p.pos)}</span>${p.duty && p.duty !== '팀원' ? `<span class="duty">${esc(p.duty)}</span>` : ''}${p.tag ? `<span class="tag ${p.gone?'out':'in'}">${p.tag.type} ${md(p.tag.date)}</span>` : ''}${p.mobile ? `<a href="tel:${esc(p.mobile)}">${esc(fmtTel(p.mobile))}</a>` : ''}</div>`;
+  const person = p => `<div class="p${p.gone?' gone':''}"><span class="n">${esc(p.name)}</span><span class="s">${esc(p.pos)}</span>${p.duty && p.duty !== '팀원' ? `<span class="duty">${esc(p.duty)}</span>` : ''}${p.tag ? `<span class="tag ${p.gone?'out':'in'}">${p.tag.type} ${md(p.tag.date)}</span>` : ''}<span class="r">${p.mobile ? `<a href="tel:${esc(p.mobile)}">${esc(fmtTel(p.mobile))}</a>` : ''}${p.gone ? '' : `<button class="x" data-x="${esc(p.id)}">제외</button>`}</span></div>`;
   const node = (n, depth) => !n.show ? '' :
     `<details${open || depth < 1 ? ' open' : ''}><summary><span>${esc(n.name)}</span><em>${n.n}명</em></summary><div class="kids">${
       n.people.sort((a,b) => a.name.localeCompare(b.name,'ko')).map(person).join('')}${n.kids.map(k => node(k, depth+1)).join('')}</div></details>`;
@@ -253,8 +264,9 @@ $('dlgX').addEventListener('click', () => $('dlg').classList.add('hidden'));
 $('dlg').addEventListener('click', e => { if (e.target === $('dlg')) $('dlg').classList.add('hidden'); });
 $('dlgList').addEventListener('change', e => { const k = e.target.dataset.k; if (!k) return;
   e.target.checked ? HID.delete(k) : HID.add(k);
-  try { localStorage.setItem('etsPeopleHidden', JSON.stringify([...HID])); } catch(err){}
-  renderDlg(); render(); });
+  saveHid(); renderDlg(); render(); });
+$('dlgP').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; HIDP.delete(b.dataset.r); saveHid(); renderDlg(); render(); });
+$('tree').addEventListener('click', e => { const b = e.target.closest('.x'); if (!b) return; HIDP.add(b.dataset.x); saveHid(); render(); });
 $('q').addEventListener('input', renderTree);
 $('seg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; period = +b.dataset.d;
   [...$('seg').children].forEach(x => x.classList.toggle('on', x === b)); renderEvents(); });
