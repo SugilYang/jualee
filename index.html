@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ETS 인원 현황</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--teal:#009381;--deep:#00594f;--ink:#17302c;--sub:#6b7f7b;--line:#e3ebe9;--bg:#f3f7f6;--in:#0a7cff;--out:#e5484d}
+*{box-sizing:border-box;margin:0;padding:0;word-break:keep-all}
+body{font-family:Pretendard,-apple-system,"Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.hidden{display:none!important}
+header{background:linear-gradient(120deg,var(--deep),var(--teal) 70%,#2fb8a2);color:#fff;padding:18px 20px 64px}
+.bar{max-width:960px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.bar img{height:26px}
+.bar h1{font-size:18px;font-weight:700;white-space:nowrap;padding-left:12px;border-left:1px solid rgba(255,255,255,.35)}
+.bar .sp{flex:1}
+.hbtn{color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:8px;padding:7px 12px;font-size:13px;font-weight:600;white-space:nowrap}
+.hbtn:hover{background:rgba(255,255,255,.15)}
+.time{max-width:960px;margin:8px auto 0;font-size:12.5px;opacity:.8}
+main{max-width:960px;margin:-48px auto 40px;padding:0 16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 2px 10px rgba(0,60,50,.08)}
+.stat small{display:block;color:var(--sub);font-size:12.5px;font-weight:600;white-space:nowrap}
+.stat b{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
+.stat b i{font-style:normal;font-size:14px;font-weight:600;color:var(--sub);margin-left:2px}
+.stat.in b{color:var(--in)}.stat.out b{color:var(--out)}
+.card{background:#fff;border-radius:14px;padding:16px;margin-top:12px;box-shadow:0 2px 10px rgba(0,60,50,.06)}
+.card h2{font-size:15px;font-weight:700;white-space:nowrap}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.seg{margin-left:auto;display:flex;background:var(--bg);border-radius:9px;padding:3px}
+.seg button{padding:5px 12px;border-radius:7px;font-size:13px;font-weight:600;color:var(--sub);white-space:nowrap}
+.seg button.on{background:#fff;color:var(--deep);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.sum{font-size:13px;color:var(--sub);margin-top:6px}
+.ev{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.ev:first-child{border-top:0}
+#evList{margin-top:10px}
+.ev .d{width:46px;color:var(--sub);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ev .n{font-weight:700;white-space:nowrap}
+.ev .t{color:var(--sub);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;border-radius:6px;padding:2px 7px;white-space:nowrap}
+.tag.in{background:#e6f1ff;color:var(--in)}.tag.out{background:#fdebec;color:var(--out)}
+.empty{color:var(--sub);font-size:14px;padding:14px 0 4px;text-align:center}
+#q{width:100%;border:1.5px solid var(--line);border-radius:11px;padding:12px 14px;font-size:16px;outline:0;background:#fff}
+#q:focus{border-color:var(--teal)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chip{background:var(--bg);border-radius:999px;padding:5px 11px;font-size:13px;white-space:nowrap}
+.chip b{color:var(--teal);margin-left:3px}
+.chip.on{background:var(--teal);color:#fff}.chip.on b{color:#fff}
+details{border-top:1px solid var(--line)}
+#tree>details:first-child{border-top:0}
+summary{list-style:none;display:flex;align-items:center;gap:8px;padding:10px 2px;cursor:pointer;font-weight:700}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";width:7px;height:7px;border-right:2px solid var(--sub);border-bottom:2px solid var(--sub);transform:rotate(-45deg);transition:.15s;flex:none}
+details[open]>summary::before{transform:rotate(45deg)}
+summary span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+summary em{font-style:normal;margin-left:auto;font-size:13px;color:var(--teal);font-weight:700;white-space:nowrap}
+.kids{padding-left:16px}
+.p{display:flex;align-items:center;gap:8px;padding:8px 2px 8px 15px;border-top:1px dashed var(--line);flex-wrap:wrap}
+.p .n{font-weight:600;white-space:nowrap}
+.p .s{color:var(--sub);font-size:13px;white-space:nowrap}
+.p a{margin-left:auto;color:var(--deep);text-decoration:none;font-size:13.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.p.gone .n,.p.gone .s{color:#a9b5b2;text-decoration:line-through}
+.duty{font-size:11.5px;font-weight:700;color:var(--deep);background:#e2f4f1;border-radius:6px;padding:2px 6px;white-space:nowrap}
+#gate{position:fixed;inset:0;background:linear-gradient(140deg,var(--deep),var(--teal));display:flex;align-items:center;justify-content:center;padding:20px;z-index:9}
+#gate form{background:#fff;border-radius:18px;padding:30px 26px;width:100%;max-width:320px;text-align:center}
+#gate h2{font-size:19px;margin-bottom:4px}
+#gate p{color:var(--sub);font-size:13.5px;margin-bottom:18px}
+#pw{width:100%;text-align:center;letter-spacing:.5em;font-size:24px;font-weight:700;border:1.5px solid var(--line);border-radius:11px;padding:11px 0 11px .5em;outline:0}
+#pw:focus{border-color:var(--teal)}
+#gate button{width:100%;margin-top:12px;background:var(--teal);color:#fff;border-radius:11px;padding:13px;font-weight:700}
+#gmsg{color:var(--out);font-size:13px;min-height:19px;margin-top:10px}
+#dlg{position:fixed;inset:0;background:rgba(10,40,35,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:8}
+#dlg .box{background:#fff;border-radius:16px;padding:18px;width:100%;max-width:420px;max-height:86vh;display:flex;flex-direction:column}
+#dlgList{overflow:auto;margin-top:10px;border-top:1px solid var(--line)}
+#dlgList label{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+#dlgList label span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dlgList input{width:18px;height:18px;accent-color:var(--teal);flex:none}
+#dlgList label.off span{color:#a9b5b2}
+.sbtn{background:var(--bg);border-radius:8px;padding:6px 11px;font-size:13px;font-weight:600;color:var(--deep);white-space:nowrap}
+#load{text-align:center;color:var(--sub);padding:40px 0}
+footer{text-align:center;color:var(--sub);font-size:12px;padding:0 16px 28px}
+@media(max-width:520px){.bar h1{font-size:16px}.hbtn{padding:6px 9px}.stat{padding:12px}.stat b{font-size:24px}.card{padding:14px}}
+</style>
+</head>
+<body>
+<div id="gate" class="hidden"><form id="gform">
+  <h2>ETS 인원 현황</h2><p>비밀번호를 입력하세요</p>
+  <input id="pw" type="password" inputmode="numeric" maxlength="8" autocomplete="off">
+  <button>확인</button><div id="gmsg"></div>
+</form></div>
+<div id="dlg" class="hidden"><div class="box">
+  <div class="row"><h2 style="font-size:16px">부서 표시 설정</h2><button class="sbtn" id="dlgX" style="margin-left:auto">닫기</button></div>
+  <p class="sum">체크를 끈 부서는 하위 팀까지 모두 빠집니다.</p>
+  <div id="dlgList"></div>
+</div></div>
+<header>
+  <div class="bar"><img alt="ETS" src="data:image/png;base64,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"><h1>인원 현황</h1><span class="sp"></span>
+    <button class="hbtn" id="btnX">엑셀</button><button class="hbtn" id="btnR">새로고침</button></div>
+  <div class="time" id="time">&nbsp;</div>
+</header>
+<main>
+  <div id="load">다우오피스에서 명단을 불러오는 중입니다…</div>
+  <div id="app" class="hidden">
+    <div class="stats">
+      <div class="stat"><small>현재 인원</small><b id="sTotal">0<i>명</i></b></div>
+      <div class="stat in"><small>어제 입사</small><b id="sIn">0<i>명</i></b></div>
+      <div class="stat out"><small>어제 퇴사</small><b id="sOut">0<i>명</i></b></div>
+    </div>
+    <section class="card">
+      <div class="row"><h2>입사·퇴사 내역</h2>
+        <div class="seg" id="seg"><button data-d="1" class="on">어제</button><button data-d="7">7일</button><button data-d="30">30일</button></div></div>
+      <div class="sum" id="evSum"></div><div id="evList"></div>
+    </section>
+    <section class="card">
+      <input id="q" type="search" placeholder="이름·부서·직위·휴대폰 검색" autocomplete="off">
+      <div class="chips" id="chips"></div>
+    </section>
+    <section class="card"><div class="row"><h2>조직도</h2><span class="sum" id="found" style="margin:0 0 0 auto"></span><button class="sbtn" id="btnD">부서 설정</button></div><div id="tree" style="margin-top:6px"></div></section>
+  </div>
+</main>
+<footer>기획·개발 환경안전 양수길 책임 · 010-3469-2346</footer>
+<script>
+const GAS_URL = '__GAS_URL__';
+const TAIL_DAYS = 14;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let D = null, V = null, IDX = {}, period = 1, posFilter = '';
+let HID = new Set(); try { HID = new Set(JSON.parse(localStorage.getItem('etsPeopleHidden') || '[]')); } catch(e){}
+
+// 부서 색인: 코드가 있으면 코드, 없으면 '#부서명'을 키로 사용
+function buildIdx(){
+  IDX = {}; const byName = {};
+  D.depts.forEach(d => { const k = d.code || '#'+d.name; IDX[k] = byName[d.name] = { key:k, name:d.name, parent:d.parent }; });
+  const keyOf = (code, name) => { name = name || '소속 미지정';
+    if (code && IDX[code]) return code;
+    if (!byName[name]) IDX['#'+name] = byName[name] = { key:'#'+name, name, parent:'' };
+    return byName[name].key; };
+  D.people.forEach(p => p.k = keyOf(p.deptCode, p.dept));
+  D.events.forEach(e => e.k = keyOf('', e.dept));
+}
+const parentOf = n => n.parent && IDX[n.parent] !== n ? IDX[n.parent] : null;
+function isHidden(k){ for (let n = IDX[k], i = 0; n && i < 20; n = parentOf(n), i++) if (HID.has(n.key)) return true; return false; }
+
+function renderDlg(){
+  const kids = {}; Object.values(IDX).forEach(n => { const p = parentOf(n); (kids[p ? p.key : ''] = kids[p ? p.key : ''] || []).push(n); });
+  const out = [];
+  (function walk(list, depth, offUp){ (list || []).forEach(n => { const off = HID.has(n.key);
+    out.push(`<label class="${off || offUp ? 'off' : ''}" style="padding-left:${2 + depth*18}px"><input type="checkbox" data-k="${esc(n.key)}"${off ? '' : ' checked'}${offUp ? ' disabled' : ''}><span>${esc(n.name)}</span></label>`);
+    walk(kids[n.key], depth + 1, off || offUp); }); })(kids[''], 0, false);
+  $('dlgList').innerHTML = out.join('');
+}
+
+
+function getPw(){ try { return localStorage.getItem('etsPeoplePw') || ''; } catch(e){ return ''; } }
+function setPw(v){ try { v ? localStorage.setItem('etsPeoplePw', v) : localStorage.removeItem('etsPeoplePw'); } catch(e){} }
+
+async function load(pw){
+  $('load').classList.remove('hidden'); $('load').textContent = '다우오피스에서 명단을 불러오는 중입니다…';
+  try {
+    const r = await fetch(GAS_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({pw}) });
+    const j = await r.json();
+    if (!j.ok) {
+      if (j.code === 'PW') { setPw(''); showGate(pw ? j.msg : ''); return; }
+      throw new Error(j.msg);
+    }
+    setPw(pw); $('gate').classList.add('hidden');
+    D = j; buildIdx(); render();
+  } catch(e) {
+    $('load').textContent = '불러오지 못했습니다. 새로고침을 눌러 주세요. (' + e.message + ')';
+  }
+}
+function showGate(msg){ $('gate').classList.remove('hidden'); $('gmsg').textContent = msg || ''; $('pw').value = ''; $('pw').focus(); }
+
+const dayDiff = d => Math.round((new Date(D.today) - new Date(d)) / 864e5);
+const md = d => { const g = dayDiff(d); return g === 0 ? '오늘' : (+d.slice(5,7)) + '/' + (+d.slice(8,10)); };
+const fmtTel = m => { const n = m.replace(/\D/g,''); return n.length === 11 ? n.replace(/(\d{3})(\d{4})(\d{4})/, '$1-$2-$3') : m; };
+
+function render(){
+  $('load').classList.add('hidden'); $('app').classList.remove('hidden');
+  V = { people: D.people.filter(p => !isHidden(p.k)), events: D.events.filter(e => !isHidden(e.k)) };
+  const hid = [...HID].filter(k => IDX[k]).length;
+  $('btnD').textContent = hid ? `부서 설정 · ${hid}개 숨김` : '부서 설정';
+  $('time').textContent = D.time + ' 다우오피스 기준';
+  const y = V.events.filter(e => dayDiff(e.date) === 1);
+  $('sTotal').firstChild.nodeValue = V.people.length;
+  $('sIn').firstChild.nodeValue = y.filter(e => e.type === '입사').length;
+  $('sOut').firstChild.nodeValue = y.filter(e => e.type === '퇴사').length;
+  const pc = {}; V.people.forEach(p => { const k = p.pos || '직위 없음'; pc[k] = (pc[k]||0) + 1; });
+  $('chips').innerHTML = Object.entries(pc).sort((a,b) => b[1]-a[1]).map(([k,v]) =>
+    `<button class="chip${posFilter===k?' on':''}" data-p="${esc(k)}">${esc(k)}<b>${v}</b></button>`).join('');
+  renderEvents(); renderTree();
+}
+
+function renderEvents(){
+  // 어제 탭은 어제 하루, 7일·30일 탭은 오늘 감지분 포함
+  const ev = V.events.filter(e => { const g = dayDiff(e.date); return period === 1 ? g === 1 : g >= 0 && g <= period; })
+    .sort((a,b) => b.date.localeCompare(a.date) || a.type.localeCompare(b.type));
+  const i = ev.filter(e => e.type === '입사').length, o = ev.length - i;
+  $('evSum').textContent = `입사 ${i}명 · 퇴사 ${o}명` + (period > 1 ? ` · 순증감 ${i-o > 0 ? '+' : ''}${i-o}명` : '');
+  $('evList').innerHTML = ev.length ? ev.map(e =>
+    `<div class="ev"><span class="d">${md(e.date)}</span><span class="tag ${e.type==='입사'?'in':'out'}">${e.type}</span><span class="n">${esc(e.name)}</span><span class="t">${esc([e.dept, e.pos].filter(Boolean).join(' · '))}</span></div>`).join('')
+    : '<div class="empty">해당 기간에 입사·퇴사가 없습니다.</div>';
+}
+
+function renderTree(){
+  const q = $('q').value.trim().toLowerCase(), qn = q.replace(/-/g,'');
+  const nodes = {}, roots = [];
+  Object.values(IDX).forEach(d => { if (!isHidden(d.key)) nodes[d.key] = { name:d.name, parent:d.parent, kids:[], people:[], n:0 }; });
+  const tail = {}; V.events.forEach(e => { if (dayDiff(e.date) <= TAIL_DAYS && (!tail[e.id] || tail[e.id].date < e.date)) tail[e.id] = e; });
+  const match = p => (!posFilter || (p.pos || '직위 없음') === posFilter) &&
+    (!q || [p.name, p.dept, p.pos, p.duty].join(' ').toLowerCase().includes(q) || (qn && /^\d+$/.test(qn) && p.mobile.replace(/\D/g,'').includes(qn)));
+  let found = 0;
+  V.people.forEach(p => { if (!match(p)) return; found++;
+    const t = tail[p.id]; nodes[p.k].people.push({...p, tag: t && t.type === '입사' ? t : null}); });
+  const live = new Set(D.people.map(p => p.id));
+  Object.values(tail).forEach(t => { if (t.type !== '퇴사' || live.has(t.id)) return;
+    const p = { name:t.name, dept:t.dept, pos:t.pos, duty:'', mobile:'', gone:true, tag:t };
+    if (match(p)) nodes[t.k].people.push(p); });
+  Object.values(nodes).forEach(n => { const par = n.parent && nodes[n.parent]; par && par !== n ? par.kids.push(n) : roots.push(n); });
+  const count = n => { n.n = n.people.filter(p => !p.gone).length + n.kids.reduce((s,k) => s + count(k), 0); n.show = n.people.length > 0 || n.kids.some(k => k.show); return n.n; };
+  roots.forEach(count);
+  const open = q || posFilter;
+  const person = p => `<div class="p${p.gone?' gone':''}"><span class="n">${esc(p.name)}</span><span class="s">${esc(p.pos)}</span>${p.duty && p.duty !== '팀원' ? `<span class="duty">${esc(p.duty)}</span>` : ''}${p.tag ? `<span class="tag ${p.gone?'out':'in'}">${p.tag.type} ${md(p.tag.date)}</span>` : ''}${p.mobile ? `<a href="tel:${esc(p.mobile)}">${esc(fmtTel(p.mobile))}</a>` : ''}</div>`;
+  const node = (n, depth) => !n.show ? '' :
+    `<details${open || depth < 1 ? ' open' : ''}><summary><span>${esc(n.name)}</span><em>${n.n}명</em></summary><div class="kids">${
+      n.people.sort((a,b) => a.name.localeCompare(b.name,'ko')).map(person).join('')}${n.kids.map(k => node(k, depth+1)).join('')}</div></details>`;
+  const top = roots.length === 1 ? 0 : 1;
+  $('tree').innerHTML = roots.map(r => node(r, top)).join('') || '<div class="empty">검색 결과가 없습니다.</div>';
+  $('found').textContent = open ? `검색 결과 ${found}명` : '';
+}
+
+function exportXlsx(){
+  if (!D) return;
+  const rows = V.people.slice().sort((a,b) => (a.dept+a.name).localeCompare(b.dept+b.name,'ko'))
+    .map(p => ({ 부서:p.dept, 이름:p.name, 직위:p.pos, 직책:p.duty, 사번:p.emp, 휴대폰:fmtTel(p.mobile) }));
+  const ev = V.events.slice().sort((a,b) => b.date.localeCompare(a.date)).map(e => ({ 날짜:e.date, 구분:e.type, 이름:e.name, 부서:e.dept, 직위:e.pos }));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), '인원 명단');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(ev), '입사·퇴사(30일)');
+  XLSX.writeFile(wb, `ETS_인원현황_${D.today}.xlsx`);
+}
+
+$('gform').addEventListener('submit', e => { e.preventDefault(); const v = $('pw').value.trim(); if (v) { $('gmsg').textContent = '확인 중…'; load(v); } });
+$('btnR').addEventListener('click', () => load(getPw()));
+$('btnX').addEventListener('click', exportXlsx);
+$('btnD').addEventListener('click', () => { renderDlg(); $('dlg').classList.remove('hidden'); });
+$('dlgX').addEventListener('click', () => $('dlg').classList.add('hidden'));
+$('dlg').addEventListener('click', e => { if (e.target === $('dlg')) $('dlg').classList.add('hidden'); });
+$('dlgList').addEventListener('change', e => { const k = e.target.dataset.k; if (!k) return;
+  e.target.checked ? HID.delete(k) : HID.add(k);
+  try { localStorage.setItem('etsPeopleHidden', JSON.stringify([...HID])); } catch(err){}
+  renderDlg(); render(); });
+$('q').addEventListener('input', renderTree);
+$('seg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; period = +b.dataset.d;
+  [...$('seg').children].forEach(x => x.classList.toggle('on', x === b)); renderEvents(); });
+$('chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; posFilter = posFilter === b.dataset.p ? '' : b.dataset.p; render(); });
+getPw() ? load(getPw()) : ($('load').classList.add('hidden'), showGate());
+</script>
+</body>
+</html>
