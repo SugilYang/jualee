@@ -107,6 +107,16 @@ main{max-width:960px;margin:-48px auto 40px;padding:0 16px}
 #dlgP button{background:var(--bg);border-radius:999px;padding:5px 11px;font-size:13px;white-space:nowrap}
 #dlgP button b{color:var(--teal);margin-left:5px}
 .sbtn{background:var(--bg);border-radius:8px;padding:6px 11px;font-size:13px;font-weight:600;color:var(--deep);white-space:nowrap}
+#attTxt{width:100%;height:150px;margin-top:10px;border:1.5px solid var(--line);border-radius:10px;padding:10px;font-size:12px;outline:0;resize:vertical;white-space:pre}
+#attTxt:focus{border-color:var(--teal)}
+#attRes{font-size:13px;color:var(--sub);margin-top:10px;overflow:auto}
+#attRes b{color:var(--ink)}
+.abtn{background:var(--teal);color:#fff;border-radius:8px;padding:8px 14px;font-size:13.5px;font-weight:700;white-space:nowrap}
+.tag.ab{background:#eef1f0;color:#6b7f7b}.tag.ok{background:#e2f4f1;color:var(--deep)}
+.smh .of{font-size:12.5px;font-weight:600;color:var(--sub);margin-left:6px;white-space:nowrap}
+.sms i{font-style:normal;color:var(--sub);font-size:11.5px;margin-left:2px}
+.brk{font-size:13px;color:var(--sub);margin-top:8px;line-height:1.7}
+.brk span{white-space:nowrap}
 #load{text-align:center;color:var(--sub);padding:40px 0}
 footer{text-align:center;color:var(--sub);font-size:12px;padding:0 16px 28px}
 @media(max-width:520px){.bar h1{font-size:16px}.hbtn{padding:6px 9px}.stat{padding:12px}.stat b{font-size:24px}.card{padding:14px}}
@@ -124,6 +134,13 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:0 16px 28px}
   <div id="dlgP"></div>
   <div id="dlgList"></div>
 </div></div>
+<div id="att" class="hidden" style="position:fixed;inset:0;background:rgba(10,40,35,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:8"><div class="box" style="background:#fff;border-radius:16px;padding:18px;width:100%;max-width:520px;max-height:90vh;display:flex;flex-direction:column">
+  <div class="row"><h2 style="font-size:16px">근태 붙여넣기</h2><button class="sbtn" id="attX" style="margin-left:auto">닫기</button></div>
+  <p class="sum">근태 보고서 시트 전체를 복사해 아래 칸에 붙여넣으세요.</p>
+  <textarea id="attTxt" placeholder="여기에 붙여넣기 (Ctrl+V)" spellcheck="false"></textarea>
+  <div class="row" style="margin-top:10px"><button class="abtn" id="attOk">식수 계산</button><button class="sbtn" id="attClr">근태 지우기</button></div>
+  <div id="attRes"></div>
+</div></div>
 <header>
   <div class="bar"><img alt="ETS" src="data:image/png;base64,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"><h1>인원 현황</h1><span class="sp"></span>
     <button class="hbtn" id="btnX">엑셀</button><button class="hbtn" id="btnR">새로고침</button></div>
@@ -137,7 +154,7 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:0 16px 28px}
       <div class="stat in"><small>어제 입사</small><b id="sIn">0<i>명</i></b></div>
       <div class="stat out"><small>어제 퇴사</small><b id="sOut">0<i>명</i></b></div>
     </div>
-    <section class="card"><h2>조직별 인원</h2><div id="smry"></div><div id="smTot"></div></section>
+    <section class="card"><div class="row"><h2>조직별 인원</h2><button class="sbtn" id="btnA" style="margin-left:auto">근태 붙여넣기</button></div><div id="smry"></div><div id="smTot"></div></section>
     <section class="card">
       <div class="row"><h2>입사·퇴사 내역</h2>
         <div class="seg" id="seg"><button data-d="1" class="on">어제</button><button data-d="7">7일</button><button data-d="30">30일</button></div></div>
@@ -205,7 +222,7 @@ async function load(pw){
       throw new Error(j.msg);
     }
     setPw(pw); $('gate').classList.add('hidden');
-    D = j; buildIdx(); render();
+    D = j; buildIdx(); loadAtt(); render();
   } catch(e) {
     $('load').textContent = '불러오지 못했습니다. 새로고침을 눌러 주세요. (' + e.message + ')';
   }
@@ -234,14 +251,21 @@ function render(){
 
 // 사업부별 인원과 그 아래 그룹 인원을 펼치지 않고 한눈에 (검색과 무관하게 전체 기준)
 function renderSummary(){
-  const { blocks } = buildTree(() => true);
+  const { blocks } = buildTree(() => true), A = !!ATT;
+  $('btnA').textContent = A ? `근태 ${ATT.date || ''} 적용 중` : '근태 붙여넣기';
   $('smry').innerHTML = blocks.map(b => {
     let subs = b.kids.filter(k => k.show);
     while (subs.length === 1 && subs[0].kids.length) subs = subs[0].kids.filter(k => k.show);   // 2차전지 사업부 → 2차전지 GR → 설계·생산기술·전장제어 GR
-    const direct = b.n - subs.reduce((t,k) => t + k.n, 0);
-    return `<div class="sm"><div class="smh"><span class="nm">${esc(b.name)}</span><span class="cnt">${b.n}<i>명</i></span></div>${subs.length ? `<div class="sms">${
-      subs.map(k => `<span>${esc(k.name)}<b>${k.n}</b></span>`).join('')}${direct ? `<span class="dr">직속<b>${direct}</b></span>` : ''}</div>` : ''}</div>`; }).join('');
-  $('smTot').innerHTML = `<div class="tot"><span>전체 합계</span><span class="cnt">${blocks.reduce((t,b) => t + b.n, 0)}<i>명</i></span></div>`;
+    const direct = b.n - subs.reduce((t,k) => t + k.n, 0), directEat = b.eat - subs.reduce((t,k) => t + k.eat, 0);
+    const num = (eat, n) => A ? `<b>${eat}</b><i>/${n}</i>` : `<b>${n}</b>`;
+    return `<div class="sm"><div class="smh"><span class="nm">${esc(b.name)}</span><span class="cnt">${A ? b.eat : b.n}<i>명</i></span>${A ? `<span class="of">재적 ${b.n}</span>` : ''}</div>${subs.length ? `<div class="sms">${
+      subs.map(k => `<span>${esc(k.name)}${num(k.eat, k.n)}</span>`).join('')}${direct ? `<span class="dr">직속${num(directEat, direct)}</span>` : ''}</div>` : ''}</div>`; }).join('');
+  const total = blocks.reduce((t,b) => t + b.n, 0), eat = blocks.reduce((t,b) => t + b.eat, 0);
+  let brk = '';
+  if (A) { const c = {}; V.people.forEach(p => { if (isOut(p)) { const k = attOf(p).cat; c[k] = (c[k] || 0) + 1; } });
+    const old = ATT.date && ATT.date.slice(0,8) !== D.today.slice(2);
+    brk = `<div class="brk">${old ? `<span style="color:var(--out);font-weight:700">${esc(ATT.date)} 근태 기준 (오늘 자료 아님)</span><br>` : ''}<span>재적 ${total}명</span>${Object.entries(c).sort((a,b) => b[1]-a[1]).map(([k,v]) => ` · <span>${esc(k)} ${v}</span>`).join('')}</div>`; }
+  $('smTot').innerHTML = `<div class="tot"><span>${A ? '식수 합계' : '전체 합계'}</span><span class="cnt">${A ? eat : total}<i>명</i></span></div>${brk}`;
 }
 
 function renderEvents(){
@@ -253,6 +277,59 @@ function renderEvents(){
   $('evList').innerHTML = ev.length ? ev.map(e =>
     `<div class="ev"><span class="d">${md(e.date)}</span><span class="tag ${e.type==='입사'?'in':'out'}">${e.type}</span><span class="n">${esc(e.name)}</span><span class="t">${esc([e.dept, e.pos].filter(Boolean).join(' · '))}</span></div>`).join('')
     : '<div class="empty">해당 기간에 입사·퇴사가 없습니다.</div>';
+}
+
+// ===== 근태 보고서(엑셀 복사본) 판독 =====
+let ATT = null;   // { date, map:{id:{cat,memo,out}}, miss:[...] }
+const OUT_CATS = ['해외출장','국내출장','베트남법인','연차','병가','경조사','육아휴직','기타'];
+function tsv(text){   // 엑셀 복사본: 칸은 탭, 줄은 줄바꿈, 칸 안 줄바꿈은 따옴표로 묶임
+  const rows = [[]]; let cell = '', q = false;
+  for (let i = 0; i < text.length; i++) { const c = text[i];
+    if (q) { if (c === '"') { if (text[i+1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+    else if (c === '"' && cell === '') q = true;
+    else if (c === '\t') { rows[rows.length-1].push(cell); cell = ''; }
+    else if (c === '\n') { rows[rows.length-1].push(cell); cell = ''; rows.push([]); }
+    else if (c !== '\r') cell += c; }
+  rows[rows.length-1].push(cell); return rows;
+}
+function parseAtt(text){
+  const sq = v => String(v || '').replace(/\s/g, '');
+  const byName = {}; D.people.forEach(p => (byName[p.name] = byName[p.name] || []).push(p));
+  const depts = [...new Set(Object.values(IDX).map(n => sq(n.name)).filter(Boolean))];
+  const knownDept = d => { d = sq(d); return depts.some(x => d.includes(x) || x.includes(d)); };
+  const LABEL = { '해외출장':'해외출장', '국내직출및출장':'국내출장', '베트남법인':'베트남법인', '연차':'연차', '반반차':'반반차', '병가':'병가',
+    '경조사':'경조사', '육아휴직':'육아휴직', '누락':'누락', '기타':'기타', '지각':'지각', '본사근무':'', '총원':'', '특이사항':'', '구분':'' };
+  const att = { date:(text.match(/\d{2}-\d{2}-\d{2}\([월화수목금토일]\)/) || [''])[0], map:{}, miss:[] };
+  let sec = '';
+  for (const row of tsv(text)) {
+    const line = row.join(' ');
+    if (/상세\s*내역/.test(line)) break;                      // 아래 출장 상세표는 같은 사람이 반복되므로 읽지 않음
+    let cat = sec;
+    row.forEach(c => { const k = sq(c); if (k in LABEL) { cat = LABEL[k]; if (['해외출장','국내출장','기타',''].includes(cat)) sec = cat; } });
+    if (!cat) continue;
+    row.forEach(c => { if (/입사자|퇴사자|전일대비/.test(c)) return;
+      for (const m of c.matchAll(/([^,()\n]+)\(([^()]*)\)/g)) { const dept = m[1].trim();
+        m[2].split(',').forEach(part => { const [nm, ...rest] = part.split('/'), name = nm.trim(), memo = rest.join('/').trim();
+          const cands = byName[name];
+          if (!cands) { if (/^[가-힣]{2,4}$/.test(name) && knownDept(dept)) att.miss.push({ dept, name, cat }); return; }
+          const p = cands.find(x => sq(dept).includes(sq(x.dept)) || sq(x.dept).includes(sq(dept))) || cands[0];
+          let label = cat, out = OUT_CATS.includes(cat);
+          if (/반반차/.test(memo)) { label = memo; out = false; }
+          else if (/오후반차/.test(memo)) { label = '오후반차'; out = true; }     // 14시 출근 → 점심 제외
+          else if (/오전반차/.test(memo)) { label = '오전반차'; out = false; }    // 14시 퇴근 → 점심 포함
+          if (!att.map[p.id] || out) att.map[p.id] = { cat:label, memo, out }; }); } });
+  }
+  return att;
+}
+function loadAtt(){ ATT = null; try { const t = localStorage.getItem('etsPeopleAttText'); if (t) ATT = parseAtt(t); } catch(e){} }
+const attOf = p => ATT && p.id && ATT.map[p.id];
+const isOut = p => { const a = attOf(p); return !!(a && a.out); };
+function attReport(){
+  if (!ATT) { $('attRes').innerHTML = ''; return; }
+  const n = Object.keys(ATT.map).length, o = Object.values(ATT.map).filter(a => a.out).length;
+  $('attRes').innerHTML = `<b>${esc(ATT.date || '날짜 미확인')}</b> 보고서 · 읽은 사람 <b>${n}명</b> (식수 제외 ${o}명)` +
+    (ATT.miss.length ? `<br>명단에서 못 찾은 사람 ${ATT.miss.length}명: ${ATT.miss.map(m => esc(m.dept + ' ' + m.name + '(' + m.cat + ')')).join(', ')}` : '') +
+    (n ? '' : '<br>읽은 사람이 없습니다. 시트 전체를 복사했는지 확인해 주세요.');
 }
 
 const OPEN = new Set();
@@ -271,12 +348,13 @@ function buildTree(match){
   Object.values(nodes).forEach(n => { const par = n.src.par && nodes[n.src.par.key]; par ? par.kids.push(n) : roots.push(n); });
   Object.values(nodes).forEach(n => n.kids.sort((a,b) => a.src.ord - b.src.ord));
   const count = n => { n.own = n.people.filter(p => !p.gone).length; n.n = n.own + n.kids.reduce((s,k) => s + count(k), 0);
+    n.eat = n.people.filter(p => !p.gone && !isOut(p)).length + n.kids.reduce((s,k) => s + k.eat, 0);
     n.show = n.people.length > 0 || n.kids.some(k => k.show); return n.n; };
   roots.forEach(count);
   // (주)이티에스 → 대표이사처럼 위쪽 껍데기는 풀고, 그 아래 사업부를 블록으로 삼음
   const blocks = [];
   (function split(list, lvl){ list.filter(n => n.show).forEach(n => {
-    if (lvl < 2 && n.kids.some(k => k.kids.length)) { if (n.people.length) blocks.push({...n, kids:[], n:n.own}); split(n.kids, lvl + 1); }
+    if (lvl < 2 && n.kids.some(k => k.kids.length)) { if (n.people.length) blocks.push({...n, kids:[], n:n.own, eat:n.people.filter(p => !p.gone && !isOut(p)).length}); split(n.kids, lvl + 1); }
     else blocks.push(n); }); })(roots, 0);
   return { blocks, found };
 }
@@ -286,7 +364,7 @@ function renderTree(){
   const match = p => (!posFilter || (p.pos || '직위 없음') === posFilter) &&
     (!q || [p.name, p.dept, p.pos, p.duty].join(' ').toLowerCase().includes(q) || (qn && /^\d+$/.test(qn) && p.mobile.replace(/\D/g,'').includes(qn)));
   const filtering = q || posFilter, { blocks, found } = buildTree(match);
-  const person = p => `<div class="p${p.gone?' gone':''}"><span class="n">${esc(p.name)}</span><span class="s">${esc(p.pos)}</span>${p.duty && p.duty !== '팀원' ? `<span class="duty">${esc(p.duty)}</span>` : ''}${p.tag ? `<span class="tag ${p.gone?'out':'in'}">${p.tag.type} ${md(p.tag.date)}</span>` : ''}<span class="r">${p.mobile ? `<a href="tel:${esc(p.mobile)}">${esc(fmtTel(p.mobile))}</a>` : ''}${p.gone ? '' : `<button class="x" data-x="${esc(p.id)}">제외</button>`}</span></div>`;
+  const person = p => `<div class="p${p.gone?' gone':''}"><span class="n">${esc(p.name)}</span><span class="s">${esc(p.pos)}</span>${p.duty && p.duty !== '팀원' ? `<span class="duty">${esc(p.duty)}</span>` : ''}${p.tag ? `<span class="tag ${p.gone?'out':'in'}">${p.tag.type} ${md(p.tag.date)}</span>` : ''}${attOf(p) ? `<span class="tag ${attOf(p).out?'ab':'ok'}">${esc(attOf(p).cat)}</span>` : ''}<span class="r">${p.mobile ? `<a href="tel:${esc(p.mobile)}">${esc(fmtTel(p.mobile))}</a>` : ''}${p.gone ? '' : `<button class="x" data-x="${esc(p.id)}">제외</button>`}</span></div>`;
   const row = (n, depth) => { if (!n.show) return '';
     const has = n.people.length > 0, on = has && (filtering || OPEN.has(n.key));
     return `<div class="${depth ? 'rw' : 'dv'}${n.kids.length ? ' g' : ''}${on ? ' on' : ''}"${has ? ` data-k="${esc(n.key)}"` : ''}${depth ? ` style="padding-left:${14 + (depth-1)*16}px"` : ''}>${has ? '<span class="car"></span>' : ''}<span class="nm">${esc(n.name)}</span>${n.kids.length && n.own ? `<span class="own">직속 ${n.own}</span>` : ''}<span class="cnt">${n.n}<i>명</i></span></div>${
@@ -300,11 +378,11 @@ function renderTree(){
 function exportXlsx(){
   if (!D) return;
   const rows = V.people.slice().sort((a,b) => (a.dept+a.name).localeCompare(b.dept+b.name,'ko'))
-    .map(p => ({ 부서:p.dept, 이름:p.name, 직위:p.pos, 직책:p.duty, 사번:p.emp, 휴대폰:fmtTel(p.mobile) }));
+    .map(p => ({ 부서:p.dept, 이름:p.name, 직위:p.pos, 직책:p.duty, 사번:p.emp, 휴대폰:fmtTel(p.mobile), ...(ATT ? { 근태:(attOf(p) || {}).cat || '', 식수:isOut(p) ? '제외' : '포함' } : {}) }));
   const ev = V.events.slice().sort((a,b) => b.date.localeCompare(a.date)).map(e => ({ 날짜:e.date, 구분:e.type, 이름:e.name, 부서:e.dept, 직위:e.pos }));
   const cnt = [], { blocks } = buildTree(() => true);
-  (function walk(list, depth){ list.forEach(n => { cnt.push({ 부서:'　'.repeat(depth) + n.name, '직속 인원':n.own, '합계(하위 포함)':n.n }); walk(n.kids, depth + 1); }); })(blocks, 0);
-  cnt.push({ 부서:'전체 합계', '직속 인원':'', '합계(하위 포함)':blocks.reduce((s,b) => s + b.n, 0) });
+  (function walk(list, depth){ list.forEach(n => { cnt.push({ 부서:'　'.repeat(depth) + n.name, '직속 인원':n.own, '합계(하위 포함)':n.n, ...(ATT ? { 식수:n.eat } : {}) }); walk(n.kids, depth + 1); }); })(blocks, 0);
+  cnt.push({ 부서:'전체 합계', '직속 인원':'', '합계(하위 포함)':blocks.reduce((s,b) => s + b.n, 0), ...(ATT ? { 식수:blocks.reduce((s,b) => s + b.eat, 0) } : {}) });
   const wb = XLSX.utils.book_new(), ws = XLSX.utils.json_to_sheet(cnt); ws['!cols'] = [{wch:30},{wch:10},{wch:16}];
   XLSX.utils.book_append_sheet(wb, ws, '부서별 인원');
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), '인원 명단');
@@ -315,6 +393,12 @@ function exportXlsx(){
 $('gform').addEventListener('submit', e => { e.preventDefault(); const v = $('pw').value.trim(); if (v) { $('gmsg').textContent = '확인 중…'; load(v); } });
 $('btnR').addEventListener('click', () => load(getPw()));
 $('btnX').addEventListener('click', exportXlsx);
+$('btnA').addEventListener('click', () => { try { $('attTxt').value = localStorage.getItem('etsPeopleAttText') || ''; } catch(e){} attReport(); $('att').classList.remove('hidden'); });
+$('attX').addEventListener('click', () => $('att').classList.add('hidden'));
+$('att').addEventListener('click', e => { if (e.target === $('att')) $('att').classList.add('hidden'); });
+$('attOk').addEventListener('click', () => { const t = $('attTxt').value; if (!t.trim()) return;
+  try { localStorage.setItem('etsPeopleAttText', t); } catch(e){} ATT = parseAtt(t); attReport(); render(); });
+$('attClr').addEventListener('click', () => { try { localStorage.removeItem('etsPeopleAttText'); } catch(e){} ATT = null; $('attTxt').value = ''; attReport(); render(); });
 $('btnD').addEventListener('click', () => { renderDlg(); $('dlg').classList.remove('hidden'); });
 $('dlgX').addEventListener('click', () => $('dlg').classList.add('hidden'));
 $('dlg').addEventListener('click', e => { if (e.target === $('dlg')) $('dlg').classList.add('hidden'); });
